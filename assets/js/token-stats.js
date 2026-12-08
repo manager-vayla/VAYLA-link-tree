@@ -1,91 +1,46 @@
-/* VAYLA Link Tree — Live token stats
- * Pulls from CoinGecko free API. Caches in localStorage for 60s.
- * If fetch fails or rate-limited, shows a labelled OFFLINE chip.
- * Taste-skill §4.9: never fake-precise without labelling.
- */
-(function () {
-  'use strict';
+const endpoint = 'https://api.coingecko.com/api/v3/simple/price?ids=vayla&vs_currencies=usd&include_24hr_vol=true&include_24hr_change=true&include_market_cap=true&include_last_updated_at=true';
+const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 5 });
+const compact = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 });
+const stats = document.querySelectorAll('[data-stat]');
+const updated = document.querySelector('[data-updated]');
+const status = document.querySelector('[data-status-label]');
 
-  const root = document.getElementById('token-stats');
-  if (!root) return;
-
-  const CACHE_KEY = 'vayla:stats:v1';
-  const TTL = 60 * 1000;
-
-  const placeholders = root.querySelectorAll('[data-stat]');
-  const updatedEl = root.querySelector('[data-updated]');
-  const statusEl = root.querySelector('[data-status]');
-
-  function paint(data, mode) {
-    placeholders.forEach((el) => {
-      const k = el.getAttribute('data-stat');
-      const v = data[k];
-      if (v != null) el.textContent = v;
-    });
-    if (updatedEl) {
-      const d = new Date(data.ts || Date.now());
-      updatedEl.textContent = 'UPDATED ' + d.toLocaleTimeString('en-GB', { hour12: false });
+async function refresh() {
+  let quote;
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error(`CoinGecko HTTP ${response.status}`);
+    const data = (await response.json()).vayla;
+    const age = Date.now() - data?.last_updated_at * 1000;
+    if (Number.isFinite(data?.usd) && data.usd > 0 && age >= -60000 && age <= 900000) {
+      quote = data;
     }
-    if (statusEl) {
-      const dot = '<span class="stat-dot"></span>';
-      if (mode === 'live') {
-        statusEl.innerHTML = dot + 'LIVE';
-        statusEl.dataset.mode = 'live';
-      } else if (mode === 'cache') {
-        statusEl.innerHTML = dot + 'CACHED';
-        statusEl.dataset.mode = 'cache';
-      } else {
-        statusEl.innerHTML = dot + 'OFFLINE';
-        statusEl.dataset.mode = 'offline';
-      }
-    }
+  } catch {
+    // A missing or stale quote leaves the market fields unavailable.
   }
 
-  function readCache() {
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (Date.now() - (data.ts || 0) > TTL) return null;
-      return data;
-    } catch (e) { return null; }
+  const change = quote?.usd_24h_change;
+  const values = {
+    price: quote ? price.format(quote.usd) : '\u2014',
+    change: Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}%` : '\u2014',
+    mcap: quote?.usd_market_cap > 0 ? compact.format(quote.usd_market_cap) : 'Unavailable',
+    vol: Number.isFinite(quote?.usd_24h_vol) && quote.usd_24h_vol >= 0 ? compact.format(quote.usd_24h_vol) : '\u2014',
+  };
+  stats.forEach((element) => {
+    element.textContent = values[element.dataset.stat];
+    if (element.dataset.stat === 'change') element.classList.toggle('is-down', change < 0);
+  });
+  if (quote) {
+    const time = new Date(quote.last_updated_at * 1000).toISOString();
+    updated.dateTime = time;
+    updated.textContent = `${time.slice(11, 16)} UTC`;
+  } else {
+    updated.removeAttribute('datetime');
+    updated.textContent = '';
   }
+  status.textContent = quote ? 'CURRENT' : 'UNAVAILABLE';
+  status.parentElement.dataset.mode = quote ? 'live' : 'offline';
+}
 
-  function writeCache(data) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-  }
-
-  function mockData() {
-    return {
-      price: '$0.0042',
-      change: '+3.14%',
-      mcap: '$4.18M',
-      holders: '12,847',
-      vol: '$284K',
-      ts: Date.now()
-    };
-  }
-
-  /* Try fetch first */
-  fetch('https://api.coingecko.com/api/v3/coins/vayla-2?localization=false&tickers=false&community_data=true&developer_data=false', {
-    headers: { accept: 'application/json' }
-  })
-    .then((r) => r.ok ? r.json() : Promise.reject(new Error('http')))
-    .then((j) => {
-      const data = {
-        price: '$' + (j.market_data.current_price.usd || 0).toFixed(4),
-        change: ((j.market_data.price_change_percentage_24h || 0) >= 0 ? '+' : '') + (j.market_data.price_change_percentage_24h || 0).toFixed(2) + '%',
-        mcap: '$' + (j.market_data.market_cap.usd / 1e6).toFixed(2) + 'M',
-        holders: (j.community_data ? (j.community_data.twitter_followers || 0).toLocaleString('en-US') : '—'),
-        vol: '$' + (j.market_data.total_volume.usd / 1e3).toFixed(0) + 'K',
-        ts: Date.now()
-      };
-      writeCache(data);
-      paint(data, 'live');
-    })
-    .catch(() => {
-      const cached = readCache();
-      if (cached) { paint(cached, 'cache'); return; }
-      paint(mockData(), 'offline');
-    });
-})();
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);

@@ -84,7 +84,7 @@
       <a class="nav-link" href="#lore">Whitepaper</a>
     </div>
     <div class="nav-right">
-      <span class="nav-ticker" id="nav-ticker"><span class="price">$0.0042</span><span class="delta">+3.14%</span></span>
+      <span class="nav-ticker" id="nav-ticker"><span class="price" data-stat="price">—</span><span class="delta" data-stat="change"></span></span>
       <button class="nav-cmdk" type="button" aria-label="Open command palette" data-cmdk-open>
         <span>Search</span>
         <kbd>⌘</kbd><kbd>K</kbd>
@@ -123,7 +123,7 @@
           </a>
         </div>
         <div class="hero-meta">
-          <span><b>$VAYLA</b> · live on Ethereum</span>
+          <span><b>$VAYLA</b> · BNB Smart Chain</span>
           <span><b>K-Arena</b> · Season 02</span>
         </div>
       </div>
@@ -158,9 +158,9 @@
     <!-- ─────────────────────── STATS ─────────────────────── -->
     <section class="stats rise" id="token-stats" aria-label="Live token statistics" style="animation-delay: 320ms;">
       <div class="stats-cell">
-        <span class="stats-label">Price 24h</span>
+        <span class="stats-label">Price (USD)</span>
         <span class="stats-value" data-stat="price">—</span>
-        <span class="stats-status" data-status="offline" data-updated>(DEMO)</span>
+        <time class="stats-status" data-updated></time>
       </div>
       <div class="stats-cell">
         <span class="stats-label">Market Cap</span>
@@ -171,15 +171,15 @@
         <span class="stats-value" data-stat="vol">—</span>
       </div>
       <div class="stats-cell">
-        <span class="stats-label">Community Reach</span>
-        <span class="stats-value" data-stat="holders">—</span>
+        <span class="stats-label">24h Change</span>
+        <span class="stats-value" data-stat="change">—</span>
       </div>
       <div class="stats-cell" style="background: rgba(32,230,230,0.04);">
-        <span class="stats-label">Status</span>
-        <span class="stats-value" data-stat="status">$VAYLA</span>
-        <span class="stats-status" data-status>
+        <span class="stats-label">Market data</span>
+        <a class="stats-value" href="https://www.coingecko.com/en/coins/vayla" target="_blank" rel="noopener noreferrer">CoinGecko</a>
+        <span class="stats-status" data-mode="offline" role="status">
           <span class="stat-dot"></span>
-          <span data-status-label>OFFLINE</span>
+          <span data-status-label>UNAVAILABLE</span>
         </span>
       </div>
     </section>
@@ -365,7 +365,7 @@
 
       <!-- CoinGecko -->
       <a class="card bento-area-4" data-tilt
-         href="https://www.coingecko.com/en/coins/vayla-2" target="_blank" rel="noopener noreferrer"
+         href="https://www.coingecko.com/en/coins/vayla" target="_blank" rel="noopener noreferrer"
          aria-label="CoinGecko — View VAYLA charts (opens in new tab)">
         <div class="card-visual card-visual--centered" style="background: radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.10), transparent 70%), var(--bg-elev);" aria-hidden="true">
           <img src="assets/images/coingecko.svg" alt="" loading="lazy" class="card-logo"/>
@@ -578,7 +578,7 @@
         <h4>Resources</h4>
         <ul>
           <li><a href="https://vayla.io/" target="_blank" rel="noopener noreferrer">vayla.io</a></li>
-          <li><a href="https://www.coingecko.com/en/coins/vayla-2" target="_blank" rel="noopener noreferrer">CoinGecko</a></li>
+          <li><a href="https://www.coingecko.com/en/coins/vayla" target="_blank" rel="noopener noreferrer">CoinGecko</a></li>
           <li><a href="https://coinmarketcap.com/currencies/vayla/" target="_blank" rel="noopener noreferrer">CoinMarketCap</a></li>
           <li><a href="https://zealy.io/cw/vayla" target="_blank" rel="noopener noreferrer">Zealy</a></li>
         </ul>
@@ -593,6 +593,6 @@
   <!-- ─────────────────────── COMMAND PALETTE ─────────────────────── -->
   <div class="cursor-follower" id="cursor-follower-modal" aria-hidden="true"></div>
 
-  <script type="module" src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/app.js?v=2"></script>
 </body>
 </html>

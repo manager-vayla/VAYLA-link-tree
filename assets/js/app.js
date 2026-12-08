@@ -8,7 +8,7 @@ import './scroll-progress.js';
 import './marquee.js';
 import './tilt.js';
 import './coin.js';
-import './token-stats.js';
+import './token-stats.js?v=2';
 import './tonearm.js';
 
 (function () {
@@ -199,26 +199,6 @@ import './tonearm.js';
       el.addEventListener('mouseenter', () => cursor.classList.add('is-on-link'));
       el.addEventListener('mouseleave', () => cursor.classList.remove('is-on-link'));
     });
-  }
-
-  /* ─── Nav ticker: live-ish (re-uses token-stats price if available) ─── */
-  const priceEl = document.querySelector('#nav-ticker .price');
-  const deltaEl = document.querySelector('#nav-ticker .delta');
-  if (priceEl && deltaEl) {
-    const tryUpdate = () => {
-      try {
-        const raw = localStorage.getItem('vayla:stats:v1');
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.price) priceEl.textContent = d.price;
-        if (d.change) {
-          deltaEl.textContent = d.change;
-          deltaEl.classList.toggle('is-down', d.change.startsWith('-'));
-        }
-      } catch (e) {}
-    };
-    tryUpdate();
-    setInterval(tryUpdate, 15000);
   }
 
   /* ─── Hero concert-light activation ─── */
